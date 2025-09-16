@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-// Shift a single character by the given shift.
+// Shift a single character by the given shift number.
 func shiftChar(c rune, shift int) rune {
 	// Determine the base (a or A) for the wrap
 	var base rune
@@ -26,7 +26,8 @@ func shiftChar(c rune, shift int) rune {
 }
 
 // Apply the Caesar cipher to the text with a shift.
-func cipher(text string, shift int) string {
+// A positive shift encodes, a negative shift decodes.
+func caesarCipher(text string, shift int) string {
 	// Convert the string to a slice of runes to handle Unicode characters
 	runes := []rune(text)
 	// Shift each character
@@ -36,11 +37,53 @@ func cipher(text string, shift int) string {
 	return string(runes)
 }
 
+// Apply the Vigenère cipher to the text with the given key.
+// If encode is true, encode the text; if false, decode it.
+// The key is repeated as necessary to match the length of the text.
+func vigenereCipher(text, key string, encode bool) string {
+	// Convert the string to a slice of runes to handle Unicode characters
+	runes := []rune(text)
+	keyRunes := []rune(key)
+	keyLen := len(keyRunes)
+
+	// Prepare a slice to hold the result
+	result := make([]rune, len(runes))
+
+	for i, c := range runes {
+		// Get the corresponding character from the key
+		k := keyRunes[i%keyLen]
+
+		// Determine the shift based on the key character
+		var shift int
+		if k >= 'a' && k <= 'z' {
+			shift = int(k - 'a')
+		} else if k >= 'A' && k <= 'Z' {
+			shift = int(k - 'A')
+		} else {
+			shift = 0
+		}
+		if !encode {
+			shift = -shift
+		}
+		result[i] = shiftChar(c, shift)
+	}
+	return string(result)
+}
+
 func main() {
-	orig := "ABC"
-	encoded := cipher(orig, 3)
-	decoded := cipher(encoded, -3)
-	fmt.Println("original:", orig)
-	fmt.Println("encodé  :", encoded)
-	fmt.Println("décodé  :", decoded)
+	str := "Prolifique"
+
+	// César cipher example
+	caesarEncoded := caesarCipher(str, 3)
+	caesarDecoded := caesarCipher(caesarEncoded, -3)
+	fmt.Println("original:", str)
+	fmt.Println("César encodé  :", caesarEncoded)
+	fmt.Println("César décodé  :", caesarDecoded)
+
+	// Vigenère cipher example
+	cle := "KEY"
+	vigenereEncoded := vigenereCipher(str, cle, false)
+	vigenereDecoded := vigenereCipher(vigenereEncoded, cle, true)
+	fmt.Println("Vigenère encodé:", vigenereEncoded)
+	fmt.Println("Vigenère décodé:", vigenereDecoded)
 }
